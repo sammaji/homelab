@@ -18,7 +18,7 @@ services:
       - bifrost-net
 
   bifrost:
-    image: maximhq/bifrost:v2.3.2
+    image: maximhq/bifrost:v2.7.0
     container_name: hlab-bifrost
     restart: unless-stopped
     environment:
