@@ -7,7 +7,7 @@ services:
       DEVICE_TOKEN_HASHES: ${SHOWMEHOW_DEVICE_TOKEN_HASHES:?missing device key digests}
       PRIVACY_CONTACT: ${SHOWMEHOW_PRIVACY_CONTACT:-the operator who issued your device key}
     ports:
-      - "127.0.0.1:5005:8787"
+      - "127.0.0.1:5025:8787"
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 30s
