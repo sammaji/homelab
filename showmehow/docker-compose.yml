@@ -1,0 +1,15 @@
+services:
+  api:
+    image: ghcr.io/sammaji/showmehow-api:61f4864cc06c17fb5c2461aac46929c3665f5be3
+    restart: unless-stopped
+    environment:
+      OPENAI_API_KEY: ${SHOWMEHOW_OPENAI_API_KEY:?missing ShowMeHow OpenAI key}
+      DEVICE_TOKEN_HASHES: ${SHOWMEHOW_DEVICE_TOKEN_HASHES:?missing device key digests}
+      PRIVACY_CONTACT: ${SHOWMEHOW_PRIVACY_CONTACT:-the operator who issued your device key}
+    ports:
+      - "127.0.0.1:5005:8787"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

@@ -13,7 +13,7 @@ ifeq ($(filter $(ENV),hlab prod local),)
   $(error ENV must be hlab or prod, got "$(ENV)")
 endif
 
-PROD_STACKS := kai
+PROD_STACKS := kai showmehow
 stack_host   = $(if $(filter $(1),$(PROD_STACKS)),prod,hlab)
 require_vm   = @[ "$(ENV)" != local ] || { echo "Pass ENV=hlab or ENV=prod (and run it on that VM)."; exit 1; }
 check_host   = @[ "$(ENV)" = local ] || [ "$(ENV)" = "$(call stack_host,$(1))" ] || { 	echo "$(1) runs on oracle-vm-$(call stack_host,$(1)), but this is oracle-vm-$(ENV)."; exit 1; }
@@ -47,7 +47,7 @@ TAILNET_DOMAINS := grafana.sammaji.com infisical.sammaji.com
 # public port 80 is needed - works on a tailnet-only host.
 HLAB_CERT_DOMAINS := bifrost.sammaji.com grafana.sammaji.com infisical.sammaji.com \
                      listmonk.sammaji.com n8n.sammaji.com
-PROD_CERT_DOMAINS := api.kai.sammaji.com
+PROD_CERT_DOMAINS := api.kai.sammaji.com api.showmehow.sammaji.com
 CERT_DOMAINS   := $(if $(filter prod,$(ENV)),$(PROD_CERT_DOMAINS),$(HLAB_CERT_DOMAINS))
 CERTBOT_EMAIL  ?=
 CLOUDFLARE_INI := /etc/letsencrypt/cloudflare.ini

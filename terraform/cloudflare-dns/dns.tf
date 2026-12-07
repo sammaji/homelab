@@ -72,6 +72,15 @@ resource "cloudflare_dns_record" "api_kai_sammaji_com" {
   ttl     = 60
 }
 
+resource "cloudflare_dns_record" "api_showmehow_sammaji_com" {
+  zone_id = data.cloudflare_zone.sammaji_com.id
+  name    = "api.showmehow.sammaji.com"
+  type    = "A"
+  content = local.prod_vm_ip
+  proxied = false
+  ttl     = 60
+}
+
 # Was a tailnet record on hlab; same Cloudflare record, now pointing at prod.
 moved {
   from = cloudflare_dns_record.sammaji_com["api.kai"]

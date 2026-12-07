@@ -28,7 +28,8 @@ nginx or over the tailnet. Nothing here is opened publicly.
 | Block | Stack |
 |-------|-------|
 | 5000-5004 | `kai` |
-| 5005+ | free (next stack starts here) |
+| 5005-5009 | `showmehow` |
+| 5010+ | free (next stack starts here) |
 
 ## Ports
 
@@ -56,3 +57,4 @@ nginx or over the tailnet. Nothing here is opened publicly.
 | Host Port | Container Port | Service | Description |
 |-----------|---------------|---------|-------------|
 | 5000 | 4100 | kai-library | Kai library (MCP catalog, icons, models), served at api.kai.sammaji.com |
+| 5005 | 8787 | ShowMeHow API | HTTPS and WebSocket sessions at api.showmehow.sammaji.com |
