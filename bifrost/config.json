@@ -41,7 +41,76 @@
       "admin_password": "env.BIFROST_ADMIN_PASSWORD",
       "is_enabled": true
     },
+    "budgets": [
+      {
+        "id": "budget-harness-openrouter",
+        "max_limit": 0.001,
+        "reset_duration": "1M",
+        "provider_config_id": 1
+      }
+    ],
     "virtual_keys": [
+      {
+        "id": "da05f3e3-a125-42a6-93ca-59918380fc6b",
+        "name": "harness-key",
+        "is_active": true,
+        "calendar_aligned": true,
+        "provider_configs": [
+          {
+            "id": 1,
+            "provider": "openrouter",
+            "allowed_models": ["*"],
+            "key_ids": ["*"],
+            "weight": 1.0
+          },
+          {
+            "provider": "groq",
+            "allowed_models": ["*"],
+            "key_ids": ["*"],
+            "weight": 1.0
+          },
+          {
+            "provider": "gemini",
+            "allowed_models": ["*"],
+            "key_ids": ["*"],
+            "weight": 1.0
+          },
+          {
+            "provider": "nvidia",
+            "allowed_models": ["*"],
+            "key_ids": ["*"],
+            "weight": 1.0
+          },
+          {
+            "provider": "github-copilot",
+            "allowed_models": ["*"],
+            "key_ids": ["*"],
+            "weight": 1.0
+          }
+        ],
+        "mcp_configs": [
+          { "mcp_client_name": "github", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "notion", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "linear", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "google_calendar", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "firecrawl", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "slack", "tools_to_execute": ["*"] }
+        ]
+      },
+      {
+        "id": "7c4e9a21-5b3d-4f8a-9c2e-6d1a0b8e4f57",
+        "name": "ghcp-harness-key",
+        "is_active": true,
+        "provider_configs": [
+          {
+            "provider": "github-copilot",
+            "allowed_models": ["*"],
+            "blacklisted_models": ["regex:.*fable.*"],
+            "key_ids": ["*"],
+            "weight": 1.0
+          }
+        ]
+      },
       {
         "id": "ec4703d5-b1dc-4422-b664-92e2dbd2fbf3",
         "name": "hermes",
@@ -114,11 +183,47 @@
         }
       ]
     },
+    "gemini": {
+      "keys": [
+        {
+          "name": "gemini-key",
+          "value": "env.GEMINI_API_KEY",
+          "models": ["*"],
+          "weight": 1.0
+        }
+      ]
+    },
+    "github-copilot": {
+      "keys": [
+        {
+          "name": "copilot",
+          "value": "env.GITHUB_COPILOT_API_KEY",
+          "models": ["*"],
+          "weight": 1.0
+        }
+      ]
+    },
     "groq": {
       "keys": [
         {
-          "name": "groq-gpt-key",
+          "name": "groq-key",
           "value": "env.GROQ_API_KEY",
+          "models": ["*"],
+          "weight": 1.0
+        }
+      ]
+    },
+    "nvidia": {
+      "network_config": {
+        "base_url": "https://integrate.api.nvidia.com/v1"
+      },
+      "custom_provider_config": {
+        "base_provider_type": "openai"
+      },
+      "keys": [
+        {
+          "name": "nvidia-key",
+          "value": "env.NVIDIA_API_KEY",
           "models": ["*"],
           "weight": 1.0
         }
