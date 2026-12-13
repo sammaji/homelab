@@ -27,9 +27,9 @@ Self-hosted infrastructure for a single VPS: Docker Compose stacks, nginx revers
 | Stack | Description | Ports (host) |
 |-------|-------------|--------------|
 | `infisical` | Self-hosted secret manager (UI + API, Postgres, Redis). Tailnet-only via `infisical.sammaji.com` | 5020 |
-| `bifrost` | LLM gateway (UI + API, Postgres). `bifrost.sammaji.com`: `/v1`, `/openai`, `/anthropic` public, rest tailnet-only | 5025 |
+| `bifrost` | LLM gateway (UI + API, Postgres), on `oracle-vm-prod`. `bifrost.sammaji.com` is fully public; the UI sits behind Bifrost's own login | 5030 (prod) |
 | `media` | Jellyfin (public via `jellyfin.sammaji.com`) + Prowlarr/Radarr/Sonarr + qBittorrent. Admin UIs bind to loopback only — reach via Tailscale/SSH tunnel | 5630–5635 |
-| `listmonk` | Newsletter/mailing list manager. `listmonk.sammaji.com`: subscriber-facing pages (`/subscription`, `/link`, `/campaign`) and the SES bounce webhook public, admin UI tailnet-only + Postgres. SMTP (AWS SES) is configured post-boot via the admin UI - see [`listmonk/ses-smtp-setup.md`](listmonk/ses-smtp-setup.md) | 5055 |
+| `listmonk` | Newsletter/mailing list manager. `listmonk.sammaji.com`, tailnet-only (so subscriber pages and the SES bounce webhook aren't reachable from the internet) + Postgres. SMTP (AWS SES) is configured post-boot via the admin UI - see [`listmonk/ses-smtp-setup.md`](listmonk/ses-smtp-setup.md) | 5055 |
 | `kai` | Kai's library: the MCP catalog, icons and model data Kai instances read. Built from `github.com/sammaji/kai`; public, read-only via `api.kai.sammaji.com`. `make kai-build` to update | 5070 |
 | `monitoring` | OpenTelemetry observability: metrics → Prometheus, traces → Tempo, dashboards → Grafana (tailnet-only via `grafana.sammaji.com`) | 5000–5007 |
 
@@ -87,22 +87,25 @@ The VPS runs [Tailscale](https://tailscale.com) alongside `ufw` and nginx to spl
 every service into one of three access tiers:
 
 - **Public** — reachable from the internet on 80/443, no restriction (e.g.
-  `nocodb.sammaji.com`, `api.kai.sammaji.com`, `proxy.watchthat.site`).
+  `nocodb.sammaji.com`, `api.kai.sammaji.com`, `bifrost.sammaji.com`, `proxy.watchthat.site`).
 - **Tailnet-only** — the nginx vhost's `location /` includes
   [`nginx/snippets/tailnet-only.conf`](nginx/snippets/tailnet-only.conf), which 403s
   any request not sourced from the tailnet's `100.64.0.0/10` range or localhost (e.g.
   `grafana.sammaji.com`, `infisical.sammaji.com`).
-- **Partial** — specific path prefixes stay public (webhooks, inference endpoints,
-  subscriber-facing pages), everything else is tailnet-only. See
-  `bifrost.sammaji.com.conf`, `n8n.sammaji.com.conf`, `listmonk.sammaji.com.conf`.
+
+`oracle-vm-hlab` is entirely tailnet-only: OCI opens no public ports on it, `ufw`
+allows only Tailscale, and its DNS records point at its Tailscale IP. Anything that
+must be public (webhooks, inference endpoints, subscriber pages) runs on
+`oracle-vm-prod`.
 
 Every raw host port in [`PORTS.md`](PORTS.md) is bound the same way regardless of
-tier — `ufw`'s default-deny keeps it off the public internet no matter what; only
-22 (SSH), 80, 443, and Tailscale's own port (`41641/udp`) are opened publicly, plus a
-blanket `allow in on tailscale0` that trusts anything arriving over the tailnet. SSH
+tier — `ufw`'s default-deny keeps it off the public internet no matter what. On
+prod only 22 (SSH), 80, 443 and Tailscale's own port (`41641/udp`) are opened
+publicly; on hlab only `41641/udp`. Both add a blanket `allow in on tailscale0` that
+trusts anything arriving over the tailnet. SSH
 is unaffected by any of this — it stays public and key-based.
 
-Setup, on the VPS, after `tailscale up`:
+Setup, on each VM, after `tailscale up` (`ENV` comes from the hostname):
 
 ```bash
 make ufw-apply
@@ -115,10 +118,10 @@ will 403), so map it to the VPS's Tailscale IP locally on each client device ins
 make tailnet-hosts TAILSCALE_VPS_IP=100.x.x.x
 ```
 
-New service added? If it should be public, no extra step is needed. If it should be
-tailnet-only or partial, add the `tailnet-only.conf` include to its vhost (see the
-existing tailnet-only/partial vhosts for the pattern) and add its domain to
-`TAILNET_DOMAINS` in the `Makefile`.
+New service added? If it should be public, put it on prod (`PROD_STACKS`,
+`nginx/prod/`). Otherwise put it on hlab: add the `tailnet-only.conf` include to its
+vhost (see the existing hlab vhosts), add its domain to `TAILNET_DOMAINS` in the
+`Makefile`, and point its DNS record at hlab's Tailscale IP.
 
 ## Terraform
 

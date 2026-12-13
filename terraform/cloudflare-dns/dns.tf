@@ -1,6 +1,5 @@
 locals {
   sammaji_subdomains = toset([
-    "bifrost",
     "grafana",
     "hermes",
     "infisical",
@@ -31,6 +30,34 @@ resource "cloudflare_dns_record" "sammaji_com" {
   name    = "${each.key}.sammaji.com"
   type    = "A"
   content = var.vps_ip
+  proxied = false
+  ttl     = 60
+}
+
+# watchthatsite (wts) frontends on Vercel.
+resource "cloudflare_dns_record" "wts_sammaji_com" {
+  zone_id = data.cloudflare_zone.sammaji_com.id
+  name    = "wts.sammaji.com"
+  type    = "CNAME"
+  content = "f031a067f76f70d2.vercel-dns-017.com"
+  proxied = false
+  ttl     = 60
+}
+
+resource "cloudflare_dns_record" "docs_wts_sammaji_com" {
+  zone_id = data.cloudflare_zone.sammaji_com.id
+  name    = "docs.wts.sammaji.com"
+  type    = "CNAME"
+  content = "ec20fcd46674a8ab.vercel-dns-017.com"
+  proxied = false
+  ttl     = 60
+}
+
+resource "cloudflare_dns_record" "samplepages_wts_sammaji_com" {
+  zone_id = data.cloudflare_zone.sammaji_com.id
+  name    = "samplepages.wts.sammaji.com"
+  type    = "CNAME"
+  content = "d27b79dedcbdefc9.vercel-dns-017.com"
   proxied = false
   ttl     = 60
 }
@@ -85,6 +112,21 @@ resource "cloudflare_dns_record" "api_showmehow_sammaji_com" {
 moved {
   from = cloudflare_dns_record.sammaji_com["api.kai"]
   to   = cloudflare_dns_record.api_kai_sammaji_com
+}
+
+resource "cloudflare_dns_record" "bifrost_sammaji_com" {
+  zone_id = data.cloudflare_zone.sammaji_com.id
+  name    = "bifrost.sammaji.com"
+  type    = "A"
+  content = local.prod_vm_ip
+  proxied = false
+  ttl     = 60
+}
+
+# Was on hlab (partly tailnet-only); same Cloudflare record, now pointing at prod.
+moved {
+  from = cloudflare_dns_record.sammaji_com["bifrost"]
+  to   = cloudflare_dns_record.bifrost_sammaji_com
 }
 
 resource "cloudflare_dns_record" "docs_kai_sammaji_com" {

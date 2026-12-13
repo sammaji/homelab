@@ -18,7 +18,7 @@ nginx or over the tailnet. Nothing here is opened publicly.
 |-------|-------|
 | 5000-5019 | `monitoring` |
 | 5020-5024 | `infisical` |
-| 5025-5039 | `bifrost` |
+| 5025-5039 | free (was `bifrost`, moved to prod) |
 | 5040-5054 | `n8n` |
 | 5055-5069 | `listmonk` |
 | 5070+ | free (next stack starts here) |
@@ -30,7 +30,8 @@ nginx or over the tailnet. Nothing here is opened publicly.
 | 5000-5004 | `kai` |
 | 5005-5024 | `watchthatsite` (reserved on prod) |
 | 5025-5029 | `showmehow` |
-| 5030+ | free (next stack starts here) |
+| 5030-5044 | `bifrost` |
+| 5045+ | free (next stack starts here) |
 
 ## Ports
 
@@ -49,7 +50,6 @@ nginx or over the tailnet. Nothing here is opened publicly.
 | 5008 | 9095 | tempo | Tempo gRPC |
 | 5009 | 3100 | loki | Loki HTTP API |
 | 5020 | 8080 | infisical | Infisical UI & API |
-| 5025 | 8080 | bifrost | Bifrost UI & API |
 | 5040 | 5678 | n8n | n8n UI & API (webhooks) |
 | 5055 | 9000 | listmonk | Listmonk UI & API |
 
@@ -59,3 +59,4 @@ nginx or over the tailnet. Nothing here is opened publicly.
 |-----------|---------------|---------|-------------|
 | 5000 | 4100 | kai-library | Kai library (MCP catalog, icons, models), served at api.kai.sammaji.com |
 | 5025 | 8787 | ShowMeHow API | HTTPS and WebSocket sessions at api.showmehow.sammaji.com |
+| 5030 | 8080 | bifrost | Bifrost UI & API, public at bifrost.sammaji.com |
