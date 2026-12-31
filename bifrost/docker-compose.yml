@@ -17,11 +17,35 @@ services:
     networks:
       - bifrost-net
 
+  bifrost-s3:
+    image: chrislusf/seaweedfs:4.53
+    container_name: hlab-bifrost-s3
+    restart: unless-stopped
+    command: mini -dir=/data -ip=bifrost-s3 -ip.bind=0.0.0.0 -bucket=bifrost-logs -admin.ui=false
+    environment:
+      AWS_ACCESS_KEY_ID: bifrost
+      AWS_SECRET_ACCESS_KEY: ${BIFROST_S3_SECRET_KEY:?environment variable BIFROST_S3_SECRET_KEY is not set.}
+    volumes:
+      - bifrost-s3-data:/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          curl -fsSI --aws-sigv4 aws:amz:us-east-1:s3
+          -u "$$AWS_ACCESS_KEY_ID:$$AWS_SECRET_ACCESS_KEY"
+          http://127.0.0.1:8333/bifrost-logs
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - bifrost-storage
+
   bifrost:
-    image: maximhq/bifrost:v2.9.0
+    image: maximhq/bifrost:v2.10.0
     container_name: hlab-bifrost
     restart: unless-stopped
     environment:
+      BIFROST_S3_SECRET_KEY: ${BIFROST_S3_SECRET_KEY:?environment variable BIFROST_S3_SECRET_KEY is not set.}
       BIFROST_POSTGRES_DATABASE: ${BIFROST_POSTGRES_DATABASE:?environment variable BIFROST_POSTGRES_DATABASE is not set.}
       BIFROST_POSTGRES_USER: ${BIFROST_POSTGRES_USER:?environment variable BIFROST_POSTGRES_USER is not set.}
       BIFROST_POSTGRES_PASSWORD: ${BIFROST_POSTGRES_PASSWORD:?environment variable BIFROST_POSTGRES_PASSWORD is not set.}
@@ -32,6 +56,7 @@ services:
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?environment variable OPENROUTER_API_KEY is not set.}
       GROQ_API_KEY: ${GROQ_API_KEY:?environment variable GROQ_API_KEY is not set.}
       GEMINI_API_KEY: ${GEMINI_API_KEY:?environment variable GEMINI_API_KEY is not set.}
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:?environment variable MISTRAL_API_KEY is not set.}
       NVIDIA_API_KEY: ${NVIDIA_API_KEY:?environment variable NVIDIA_API_KEY is not set.}
       GITHUB_COPILOT_API_KEY: ${GITHUB_COPILOT_API_KEY:-}
       BIFROST_GITHUB_CLIENT_ID: ${BIFROST_GITHUB_CLIENT_ID:?environment variable BIFROST_GITHUB_CLIENT_ID is not set.}
@@ -39,6 +64,8 @@ services:
       BIFROST_SLACK_CLIENT_ID: ${BIFROST_SLACK_CLIENT_ID:?environment variable BIFROST_SLACK_CLIENT_ID is not set.}
       BIFROST_SLACK_CLIENT_SECRET: ${BIFROST_SLACK_CLIENT_SECRET:?environment variable BIFROST_SLACK_CLIENT_SECRET is not set.}
     depends_on:
+      bifrost-s3:
+        condition: service_healthy
       bifrost-postgres:
         condition: service_healthy
     ports:
@@ -61,12 +88,17 @@ services:
       start_period: 10s
     networks:
       - bifrost-net
+      - bifrost-storage
 
 volumes:
+  bifrost-s3-data:
+    name: hlab-bifrost-s3-data
   bifrost-postgres-data:
     name: hlab-bifrost-postgres-data
 
 networks:
+  bifrost-storage:
+    internal: true
   bifrost-net:
     name: hlab-bifrost-net
     driver: bridge
