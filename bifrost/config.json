@@ -15,6 +15,17 @@
   },
   "source_of_truth": "config.json",
   "logs_store": {
+    "object_storage": {
+      "type": "s3",
+      "endpoint": "http://bifrost-s3:8333",
+      "region": "us-east-1",
+      "bucket": "bifrost-logs",
+      "prefix": "bifrost",
+      "force_path_style": true,
+      "compression": "gzip",
+      "access_key_id": "bifrost",
+      "secret_access_key": "env.BIFROST_S3_SECRET_KEY"
+    },
     "enabled": true,
     "type": "postgres",
     "config": {
@@ -50,6 +61,25 @@
       }
     ],
     "virtual_keys": [
+      {
+        "id": "41018725-e48a-4dc7-8289-4245ac442a93",
+        "name": "openwhispr-key",
+        "is_active": true,
+        "provider_configs": [
+          {
+            "provider": "mistral",
+            "allowed_models": ["*"],
+            "key_ids": ["*"],
+            "weight": 1.0
+          },
+          {
+            "provider": "openrouter",
+            "allowed_models": ["*"],
+            "key_ids": ["*"],
+            "weight": 1.0
+          }
+        ]
+      },
       {
         "id": "da05f3e3-a125-42a6-93ca-59918380fc6b",
         "name": "harness-key",
@@ -100,6 +130,7 @@
       {
         "id": "7c4e9a21-5b3d-4f8a-9c2e-6d1a0b8e4f57",
         "name": "ghcp-harness-key",
+        "disable_content_logging": true,
         "is_active": true,
         "provider_configs": [
           {
@@ -113,7 +144,7 @@
       },
       {
         "id": "ec4703d5-b1dc-4422-b664-92e2dbd2fbf3",
-        "name": "hermes",
+        "name": "hermes-key",
         "mcp_configs": [
           { "mcp_client_name": "github", "tools_to_execute": ["*"] },
           { "mcp_client_name": "notion", "tools_to_execute": ["*"] },
@@ -213,9 +244,19 @@
         }
       ]
     },
+    "mistral": {
+      "keys": [
+        {
+          "name": "mistral-key",
+          "value": "env.MISTRAL_API_KEY",
+          "models": ["*"],
+          "weight": 1.0
+        }
+      ]
+    },
     "nvidia": {
       "network_config": {
-        "base_url": "https://integrate.api.nvidia.com/v1"
+        "base_url": "https://integrate.api.nvidia.com"
       },
       "custom_provider_config": {
         "base_provider_type": "openai"
