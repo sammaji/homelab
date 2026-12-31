@@ -42,7 +42,7 @@ services:
       bifrost-postgres:
         condition: service_healthy
     ports:
-      - 5025:8080
+      - 127.0.0.1:5030:8080
     volumes:
       - ./config.json:/app/data/config.json:ro
     healthcheck:
